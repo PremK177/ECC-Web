@@ -1,0 +1,280 @@
+---
+import { Image } from 'astro:assets';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import backdrop from '../../assets/ecc-backdrop.webp';
+import logo from '../../assets/ecc-logo.svg?url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+const clubName = 'ENTC Coding Club';
+const pageTitle = title === clubName ? clubName : `${title} | ${clubName}`;
+const pages = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
+  { href: '/members/', label: 'Members' },
+  { href: '/join/', label: 'Join the club' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0d1d2d" />
+    <link rel="icon" type="image/svg+xml" href={logo} />
+  </head>
+  <body>
+    <div class="site-backdrop" aria-hidden="true">
+      <Image
+        src={backdrop}
+        alt=""
+        widths={[640, 960, 1280, 1672]}
+        sizes="(max-aspect-ratio: 1/1) 140vh, 100vw"
+        format="webp"
+        quality={68}
+        priority
+      />
+    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container masthead glass">
+        <a class="brand" href="/">
+          <img src={logo} alt="" width="48" height="27" />
+          <span>{clubName}</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <ul class="nav-list" role="list">
+            {pages.map(({ href, label }) => (
+              <li>
+                <a
+                  href={href}
+                  class:list={['nav-link', { 'nav-join': href === '/join/' }]}
+                  aria-current={href === currentPath ? 'page' : undefined}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="footer-brand" href="/">{clubName}</a>
+        <nav aria-label="Footer navigation">
+          <ul class="footer-links" role="list">
+            {pages.slice(1).map(({ href, label }) => (
+              <li><a href={href} aria-current={href === currentPath ? 'page' : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-backdrop {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background: var(--navy);
+    pointer-events: none;
+  }
+
+  .site-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% center;
+  }
+
+  .site-backdrop::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(8 20 33 / 0.9), rgb(8 20 33 / 0.73) 39%, rgb(8 20 33 / 0.12) 83%),
+      linear-gradient(0deg, rgb(8 20 33 / 0.62), transparent 65%);
+    content: '';
+  }
+
+  .site-header {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0.75rem;
+    padding-block-start: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .masthead,
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2rem;
+  }
+
+  .masthead {
+    --glass-tint: rgb(11 25 40 / 0.86);
+    min-height: 4.5rem;
+    padding: 0.5rem 0.65rem 0.5rem 1.15rem;
+    border-radius: 999px;
+  }
+
+  .brand,
+  .footer-brand {
+    font-family: var(--display);
+    font-size: 1.0625rem;
+    font-weight: 730;
+    text-decoration: none;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+  }
+
+  .brand img {
+    flex: none;
+    width: 3rem;
+    height: auto;
+  }
+
+  .nav-list,
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem clamp(0.25rem, 1.1vw, 0.875rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.95rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    border-color: var(--line);
+    background: linear-gradient(140deg, rgb(170 207 233 / 0.17), rgb(104 157 197 / 0.07));
+    box-shadow: inset 0 1px 0 rgb(215 237 252 / 0.13);
+    color: var(--text);
+  }
+
+  .nav-join {
+    margin-inline-start: clamp(0.175rem, 1vw, 0.75rem);
+    padding-inline: 1rem;
+    border-color: rgb(234 183 129 / 0.48);
+    background: rgb(234 183 129 / 0.09);
+    color: var(--amber-hover);
+  }
+
+  .nav-join:hover,
+  .nav-join[aria-current] {
+    border-color: var(--amber);
+    background: var(--amber);
+    color: var(--button-ink);
+  }
+
+  .site-footer {
+    border-block-start: 1px solid var(--line);
+    background: rgb(9 21 34 / 0.91);
+  }
+
+  .footer-inner {
+    min-height: 5.5rem;
+    padding-block: 1rem;
+  }
+
+  .footer-links {
+    gap: 0 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--muted);
+    text-decoration-color: transparent;
+  }
+
+  .footer-links a:hover,
+  .footer-links a[aria-current] {
+    color: var(--text);
+    text-decoration-color: var(--amber);
+  }
+
+  @media (max-width: 48rem) {
+    .site-backdrop img {
+      object-position: 71% center;
+    }
+
+    .site-backdrop::after {
+      background: linear-gradient(180deg, rgb(8 20 33 / 0.83), rgb(8 20 33 / 0.73) 36%, rgb(8 20 33 / 0.84) 86%);
+    }
+  }
+
+  @media (max-width: 47.5rem) {
+    .site-header {
+      position: static;
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.3rem;
+      padding: 0.4rem 0.55rem 0.55rem;
+      border-radius: 1.45rem;
+    }
+
+    .brand {
+      padding-inline-start: 0.4rem;
+    }
+
+    .nav-list {
+      justify-content: space-between;
+      column-gap: 0.15rem;
+    }
+
+    .nav-link {
+      padding-inline: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .nav-join {
+      margin: 0;
+      padding-inline: 0.4rem;
+    }
+  }
+</style>

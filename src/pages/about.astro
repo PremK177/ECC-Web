@@ -1,0 +1,66 @@
+---
+import FeatureGrid from '../components/FeatureGrid.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const waysToTakePart = [
+  {
+    title: 'Start with the basics',
+    description: 'Write a first program, get comfortable with your tools, and ask for help when you get stuck.',
+  },
+  {
+    title: 'Bring an idea',
+    description: 'Find a small problem you want to solve, team up with others, and see what you can build.',
+  },
+  {
+    title: 'Share what you learn',
+    description: 'Walk someone through your code, trade approaches, or help a classmate debug their project.',
+  },
+];
+---
+
+<SiteLayout
+  title="About"
+  description="Learn about ENTC Coding Club and find a place to start with programming, projects, and peer learning."
+>
+  <div class="container page-content">
+    <section class="page-intro about-intro" aria-labelledby="about-title">
+      <h1 id="about-title">About<br />the club</h1>
+      <div class="mission glass">
+        <p>ENTC Coding Club is a student community for learning programming through practice. It’s a place to ask questions, try ideas, and make things with other students.</p>
+        <a class="text-link" href="/members/">Meet the members <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <FeatureGrid id="start-title" title="Ways to take part" items={waysToTakePart} />
+  </div>
+</SiteLayout>
+
+<style>
+  .about-intro {
+    min-height: clamp(25rem, 46svh, 34rem);
+    align-items: center;
+  }
+
+  .about-intro h1 {
+    text-wrap: initial;
+  }
+
+  .mission {
+    display: grid;
+    gap: 0.875rem;
+    padding: clamp(1.375rem, 3.4vw, 2.875rem);
+  }
+
+  .mission p {
+    max-width: 38ch;
+    color: var(--text);
+    font-size: clamp(1.0625rem, 1.8vw, 1.35rem);
+    line-height: 1.58;
+  }
+
+  @media (max-width: 44rem) {
+    .about-intro {
+      min-height: auto;
+    }
+  }
+</style>
