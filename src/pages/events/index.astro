@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { events, dateLabel } from '../../lib/server/db';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const rows = await events().catch(() => null);
+if (!rows) Astro.response.status = 503;
+---
+<SiteLayout title="Events" description="Current and past events from ENTC Coding Club.">
+  <div class="container page-content">
+    <h1 class="page-intro">Events</h1>
+    {rows ? <div class="event-sections">
+      {['Current', 'Past'].map((title, index) => {
+        const list = rows.filter(item => item.past === (index === 1));
+        return <section class="glass" aria-labelledby={title}>
+          <h2 id={title}>{title} events</h2>
+          {list.length ? list.map(item => (
+            <article>
+              <h3><a href={'/events/' + item.slug + '/'}>{item.title}</a></h3>
+              <p>{dateLabel(item.starts_at)} · {item.venue}</p>
+              <p>Registration {item.state}</p>
+            </article>
+          )) : <p>No {title.toLowerCase()} events listed.</p>}
+        </section>;
+      })}
+    </div> : <p class="glass error">Events are temporarily unavailable. Please try again later.</p>}
+  </div>
+</SiteLayout>
+<style>
+  .event-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.5rem;
+  }
+  section, .error { padding: clamp(1.25rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+  h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); margin-bottom: 0.75rem; }
+  article { border-top: 1px solid var(--line); padding-block: 1rem; }
+  h3 { font-size: 1.4rem; margin-bottom: 0.65rem; }
+  p { color: var(--muted); }
+</style>

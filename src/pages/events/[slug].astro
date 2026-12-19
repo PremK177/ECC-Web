@@ -1,0 +1,90 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Submission from '../../components/Submission.astro';
+import { events, dateLabel } from '../../lib/server/db';
+import '../../styles/forms.css';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const rows = await events(Astro.params.slug).catch(() => null);
+const event = rows?.[0];
+if (!event) Astro.response.status = rows ? 404 : 503;
+const maxSize = event?.capacity_unit === 'participants' && event.remaining !== null
+  ? Math.min(event.max_team_size, event.remaining) : event?.max_team_size;
+---
+<SiteLayout title={event?.title ?? 'Event unavailable'} description={event?.description ?? 'Club event'}>
+  <div class="container page-content">
+    <a class="text-link" href="/events/">← All events</a>
+    {event ? <div class="details">
+      <section class="glass">
+        <h1>{event.title}</h1>
+        <p>{event.description}</p>
+        <p>{event.venue}</p>
+        <p>{dateLabel(event.starts_at)} – {dateLabel(event.ends_at)}</p>
+        <p>Registration deadline {dateLabel(event.registration_deadline)}</p>
+        {event.state === 'open' && event.remaining !== null &&
+          <p>Remaining {event.capacity_unit === 'teams' ? 'slots' : 'seats'} · {event.remaining}</p>}
+      </section>
+      {event.state === 'open' ? (
+        <form class="glass" action={'/api/events/' + event.slug + '/register/'} method="post" data-submission="event">
+          <h2>Register</h2>
+          <fieldset>
+            {event.registration_type !== 'individual' && maxSize && maxSize >= event.min_team_size &&
+              <label class="field field-wide">Registration size
+                <select id="size">
+                  {event.registration_type === 'mixed' && <option value="1">Individual</option>}
+                  {Array.from({length: maxSize - event.min_team_size + 1}, (_, i) => i + event.min_team_size)
+                    .map(size => <option value={size}>Team of {size}</option>)}
+                </select>
+              </label>}
+            <label class="field field-wide" hidden id="team">Team name
+              <input name="teamName" required disabled maxlength="100" pattern=".*\S.*" />
+            </label>
+            <div id="people" class="field-wide"></div>
+            <label class="field-wide"><input name="consent" type="checkbox" required />
+              I have permission to share these details with club organizers for event registration and communication.
+            </label>
+          </fieldset>
+          <Submission label="Register" />
+        </form>
+      ) : <p class="glass notice">Registration {event.state}.</p>}
+    </div> : <h1>{rows ? 'Event unavailable' : 'Please try again later'}</h1>}
+  </div>
+</SiteLayout>
+<template id="person">
+  <fieldset>
+    <legend></legend>
+    <label class="field">Full name<input name="fullName" required maxlength="120" pattern=".*\S.*" /></label>
+    <label class="field">Email address<input type="email" name="email" required maxlength="254" /></label>
+  </fieldset>
+</template>
+<script>
+  const people = document.querySelector('#people');
+  const template = document.querySelector<HTMLTemplateElement>('#person')!;
+  const size = document.querySelector<HTMLSelectElement>('#size');
+  const team = document.querySelector<HTMLElement>('#team');
+  function updateRoster() {
+    if (!people || !team) return;
+    const count = Number(size?.value ?? 1);
+    team.hidden = team.querySelector('input')!.disabled = count === 1;
+    while (people.childElementCount < count) people.append(template.content.cloneNode(true));
+    while (people.childElementCount > count) people.lastElementChild!.remove();
+    people.querySelectorAll('legend').forEach((legend, index) => {
+      legend.textContent = index ? 'Member ' + (index + 1) : count === 1 ? 'Your details' : 'Captain';
+    });
+  }
+  size?.addEventListener('change', updateRoster);
+  updateRoster();
+</script>
+<style>
+  .page-content { padding-top: 2rem; }
+  .details { display: grid; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+  section, .notice { padding: 2rem; overflow-wrap: anywhere; }
+  section, #people { display: grid; gap: 1rem; }
+  h1 { font-size: clamp(2rem, 4vw, 4rem); }
+  [hidden] { display: none; }
+  legend { color: var(--amber); margin-bottom: 0.5rem; }
+  @media (min-width: 60rem) {
+    .details { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  }
+</style>

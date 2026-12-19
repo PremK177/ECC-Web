@@ -1,6 +1,6 @@
 # ENTC Coding Club
 
-A responsive frontend draft for the club website. It includes a landing page, an About page, a member directory, and a join form preview.
+A responsive Astro website for the club. It includes a landing page, an About page, a member directory, an Events page, and a membership application form.
 
 ## Development
 
@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:4321](http://localhost:4321). Run `npm run check` to type-check the site and `npm run build` to generate the static pages in `dist/`. Run `npm run preview` to serve the built pages locally.
+Open [http://localhost:4321](http://localhost:4321). Run `npm run check` to type-check the site and `npm run build` to generate the Vercel deployment in `.vercel/output/`. Use the development server for local API testing.
 
 ## Editing the draft
 
-- `src/pages/` contains the four page layouts and their copy.
+- `src/pages/` contains the page layouts and their copy.
 - `src/layouts/SiteLayout.astro` supplies the shared header, navigation, and footer.
 - `src/styles/global.css` holds the typography, colors, and shared layout styles.
 - `src/content/members.ts` pairs the supplied portraits with display names.
 - `assets/` contains the original club artwork and portraits.
 
-See [DESIGN.md](DESIGN.md) for the design, launch content, and scope of the later backend phase. The join form runs as a local preview and keeps entries on the page.
+See [DESIGN.md](DESIGN.md) for the design, launch content, and scope of the later backend phase. See [BACKEND.md](BACKEND.md) for local setup, organizer workflows, and production configuration.

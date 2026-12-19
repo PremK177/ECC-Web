@@ -11,7 +11,8 @@ Give students a clear introduction to the club, show them who is involved, and p
 | Home `/` | Large display type beside the club mark in a glass lens, followed by three activity cards. | Understand the club's focus and continue to About or Join. |
 | About `/about/` | The mission sits in a frosted panel, with participation cards below. | Learn what to expect and find the member directory. |
 | Members `/members/` | An alphabetical gallery of the eleven supplied portraits in individual frames. | Browse the roster. Add roles or terms once the club supplies them. |
-| Join `/join/` | Brief introduction beside a tinted glass panel with name, email, year of study, and an optional note. | Try native form validation and see an inline confirmation. Entries stay on the page. |
+| Events `/events/` | Current and past events in separate panels. | Browse published listings and open event details to register individually or as a team. |
+| Join `/join/` | Brief introduction beside a tinted glass panel with name, email, year of study, and an optional note. | Submit a membership application and see the server response. |
 
 On small screens the club logo sits above the home heading, the join form stacks below its introduction, portraits use two columns, and the page links stay visible in a second header row.
 
@@ -32,7 +33,7 @@ Use stronger navy tints behind copy, navigation, and form controls. Glass panels
 
 ## Stack
 
-Astro emits static HTML with file-based routes and a shared page layout. TypeScript covers the roster and form behavior. Plain CSS handles layout and responsive styles. Astro generates responsive images from the original assets, and the fonts ship with the site. The join preview needs a small browser script, and the rest of the pages are readable without JavaScript. [Astro routing](https://docs.astro.build/en/guides/routing/), [Astro images](https://docs.astro.build/en/guides/images/)
+Astro prerenders Home, About, Members and Join. Events and API endpoints run on Vercel Functions using PostgreSQL. See [BACKEND.md](BACKEND.md) for the registration rules and deployment settings.
 
 ## Club site references
 
@@ -45,4 +46,4 @@ Astro emits static HTML with file-based routes and a shared page layout. TypeScr
 - Confirm the college and department name, club description, current activities, and official contact links.
 - Verify spelling, roles, and the current term for the member roster. The draft display names come from the portrait filenames.
 - Confirm what the interest form is for, which fields the club needs, and how students will hear back. Plan submission handling, storage, and organizer access in the backend phase.
-- Consider events and projects after the club has content and an owner to keep each section current.
+- Add event listings when the club supplies verified dates and details. Consider a project showcase once there is work ready to publish.

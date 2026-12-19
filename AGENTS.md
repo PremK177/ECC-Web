@@ -7,7 +7,7 @@ This repository contains the website for ENTC Coding Club. See [README.md](READM
 - Keep changes focused on the requested page or feature. Reuse the shared layout, styles, and components before adding new ones.
 - Use the supplied club assets where they fit. Preserve the original files in `assets/` and keep member information in a shared data source.
 - Use verified club names, roles, dates, contacts, and links. Track missing content in `DESIGN.md`.
-- Keep the current draft frontend-only. Form integration, accounts, and storage belong to the backend phase.
+- Follow [BACKEND.md](BACKEND.md) for database changes and deployment. Use synthetic data in isolated tests. Keep credentials and participant details out of browser bundles, logs, and commits.
 
 ## Frontend conventions
 

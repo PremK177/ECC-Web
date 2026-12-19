@@ -218,7 +218,7 @@ button, input, select, textarea {
   }
 }
 
-@media (width > 47.5rem) {
+@media (width > 54rem) {
   html {
     scroll-padding-block-start: 7rem;
   }

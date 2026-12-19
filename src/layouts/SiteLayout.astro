@@ -19,6 +19,7 @@ const pages = [
   { href: '/', label: 'Home' },
   { href: '/about/', label: 'About' },
   { href: '/members/', label: 'Members' },
+  { href: '/events/', label: 'Events' },
   { href: '/join/', label: 'Join the club' },
 ];
 ---
@@ -59,9 +60,10 @@ const pages = [
                 <a
                   href={href}
                   class:list={['nav-link', { 'nav-join': href === '/join/' }]}
+                  aria-label={href === '/join/' ? label : undefined}
                   aria-current={href === currentPath ? 'page' : undefined}
                 >
-                  {label}
+                  {href === '/join/' ? <span>Join<span class="nav-join-suffix"> the club</span></span> : label}
                 </a>
               </li>
             ))}
@@ -245,7 +247,7 @@ const pages = [
     }
   }
 
-  @media (max-width: 47.5rem) {
+  @media (max-width: 54rem) {
     .site-header {
       position: static;
     }
@@ -275,6 +277,12 @@ const pages = [
     .nav-join {
       margin: 0;
       padding-inline: 0.4rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .nav-join-suffix {
+      display: none;
     }
   }
 </style>

@@ -1,0 +1,66 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+{siteKey ? (
+  <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible"></div>
+) : <p>Submissions are temporarily unavailable.</p>}
+<noscript>Enable JavaScript to submit this form.</noscript>
+<button class="button" type="submit" disabled>{label} →</button>
+<p role="status"></p>
+<script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-submission]');
+  if (form) {
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const status = form.querySelector('[role="status"]')!;
+    const fields = form.querySelector('fieldset')!;
+    let key = crypto.randomUUID();
+    form.addEventListener('input', event => {
+      if (fields.contains(event.target as Node)) key = crypto.randomUUID();
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const data = new FormData(form);
+      const token = data.get('cf-turnstile-response');
+      if (!token) {
+        status.textContent = 'Complete the verification first. Reload if the challenge is missing.';
+        return;
+      }
+      const emails = data.getAll('email');
+      const payload = form.dataset.submission === 'event' ? {
+        teamName: data.get('teamName') || undefined,
+        participants: data.getAll('fullName').map((fullName, i) => ({ fullName, email: emails[i] })),
+        consent: data.has('consent'),
+      } : Object.fromEntries(data);
+      fields.disabled = button.disabled = true;
+      status.textContent = 'Submitting…';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, key, token }),
+          signal: AbortSignal.timeout(20000),
+        });
+        const result = await response.json();
+        status.textContent = result.message;
+        if (response.ok) {
+          button.hidden = true;
+          return;
+        }
+      } catch {
+        status.textContent = 'Could not confirm submission. Please retry with the same details.';
+      }
+      fields.disabled = button.disabled = false;
+      (window as Window & { turnstile?: { reset(): void } }).turnstile?.reset();
+    });
+    button.disabled = !form.querySelector('.cf-turnstile');
+  }
+</script>
+<style>
+  button[hidden] { display: none; }
+  button:disabled { opacity: 0.65; cursor: wait; }
+  [role=status]:empty { display: none; }
+</style>

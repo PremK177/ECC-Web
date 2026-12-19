@@ -1,19 +1,19 @@
 ---
+import '../styles/forms.css';
+import Submission from '../components/Submission.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<SiteLayout title="Join the club" description="Try the ENTC Coding Club membership interest form.">
+<SiteLayout title="Join the club" description="Apply to join ENTC Coding Club.">
   <div class="container join-layout">
     <div class="join-intro">
       <h1 id="join-title">Join the club</h1>
       <p class="lead">Interested in learning or building with ENTC Coding Club? Tell us a little about yourself.</p>
     </div>
 
-    <form id="join-form" class="glass" method="post" aria-labelledby="join-title" aria-describedby="form-note">
-      <p id="form-note" class="form-note">This is a form preview. Entries stay on this page.</p>
-      <noscript><p>Enable JavaScript to try the form preview.</p></noscript>
-
-      <fieldset disabled>
+    <form data-submission="join" action="/api/join/" class="glass" method="post" aria-labelledby="join-title" aria-describedby="form-note">
+      <p id="form-note" class="form-note">Club organizers will use these details to review your application and contact you.</p>
+      <fieldset>
         <div class="field">
           <label for="full-name">Full name</label>
           <input id="full-name" name="fullName" type="text" autocomplete="name" maxlength="120" pattern=".*\S.*" required />
@@ -41,32 +41,11 @@ import SiteLayout from '../layouts/SiteLayout.astro';
           <textarea id="interests" name="interests" rows="4" maxlength="600"></textarea>
         </div>
 
-        <button class="button field-wide" type="submit">Preview submission <span aria-hidden="true">→</span></button>
       </fieldset>
-
-      <p id="form-status" role="status"></p>
+      <Submission label="Submit application" />
     </form>
   </div>
 </SiteLayout>
-
-<script>
-  const form = document.querySelector<HTMLFormElement>('#join-form');
-  const fields = form?.querySelector('fieldset');
-  const status = document.getElementById('form-status');
-
-  if (form && fields && status) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      status.textContent = 'Preview complete. Your entries stayed on this page.';
-    });
-
-    form.addEventListener('input', () => {
-      status.textContent = '';
-    });
-
-    fields.disabled = false;
-  }
-</script>
 
 <style>
   .join-layout {
@@ -85,88 +64,6 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   .join-intro h1 {
     font-size: clamp(3.25rem, 6.9vw, 6.1rem);
     text-wrap: initial;
-  }
-
-  form {
-    --glass-tint: rgb(13 29 45 / 0.9);
-    min-width: 0;
-    padding: clamp(1.25rem, 3.25vw, 2.75rem);
-  }
-
-  .form-note {
-    margin-block-end: 1.5rem;
-    padding-block-end: 1.125rem;
-    border-block-end: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  noscript p {
-    margin-block-end: 1rem;
-    color: var(--muted);
-  }
-
-  fieldset {
-    display: grid;
-    gap: 1.15rem;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .field {
-    display: grid;
-    gap: 0.35rem;
-    min-width: 0;
-  }
-
-  label {
-    font-size: 0.9375rem;
-    font-weight: 650;
-  }
-
-  label span {
-    color: var(--muted);
-    font-weight: 400;
-  }
-
-  input, select, textarea {
-    width: 100%;
-    min-height: 3rem;
-    padding: 0.625rem 0.8rem;
-    border: 1px solid var(--field-border);
-    border-radius: 0.8rem;
-    background: var(--field);
-    color: var(--text);
-  }
-
-  textarea {
-    resize: vertical;
-  }
-
-  .button:disabled {
-    opacity: 0.65;
-  }
-
-  #form-status:not(:empty) {
-    margin-block-start: 1.125rem;
-    padding: 0.75rem 0.875rem;
-    border-inline-start: 2px solid var(--amber);
-    border-radius: 0.35rem;
-    background: var(--field);
-    color: var(--text);
-    font-size: 0.9375rem;
-  }
-
-  @media (min-width: 64rem) {
-    fieldset {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .field-wide {
-      grid-column: 1 / -1;
-    }
   }
 
   @media (max-width: 48rem) {
